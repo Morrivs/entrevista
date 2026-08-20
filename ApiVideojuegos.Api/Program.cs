@@ -2,6 +2,7 @@ using ApiVideojuegos.Application.Interfaces;
 using ApiVideojuegos.Application.Services;
 using ApiVideojuegos.Infrastructure;
 using ApiVideojuegos.Infrastructure.Repository;
+using ApiVideojuegos.Api.Middleware;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,6 +32,8 @@ if (app.Environment.IsDevelopment())
         c.RoutePrefix = "swagger";
     });
 }
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseHttpsRedirection();
 app.UseAuthorization();

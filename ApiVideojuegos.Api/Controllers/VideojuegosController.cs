@@ -16,22 +16,43 @@ namespace ApiVideojuegos.Api.Controllers
             _service = service;
         }
 
-        // agregarle trycatch luego, por ahora no me da errores
         [HttpGet]
         public async Task<ActionResult<IEnumerable<VideojuegoReadDto>>> GetAll()
         {
-            var juegos = await _service.GetAllAsync();
-            return Ok(juegos);
+            try
+            {
+                var juegos = await _service.GetAllAsync();
+                return Ok(juegos);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { mensaje = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { mensaje = "Error interno del servidor." });
+            }
         }
 
         [HttpGet("{id:int}")]
         public async Task<ActionResult<VideojuegoReadDto>> GetById(int id)
         {
-            var juego = await _service.GetByIdAsync(id);
-            if (juego == null)
-                return NotFound(new { mensaje = $"No se encontró el videojuego con ID {id}." });
+            try
+            {
+                var juego = await _service.GetByIdAsync(id);
+                if (juego == null)
+                    return NotFound(new { mensaje = $"No se encontró el videojuego con ID {id}." });
 
-            return Ok(juego);
+                return Ok(juego);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { mensaje = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { mensaje = "Error interno del servidor." });
+            }
         }
 
         [HttpPost]
@@ -68,11 +89,22 @@ namespace ApiVideojuegos.Api.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var eliminado = await _service.DeleteAsync(id);
-            if (!eliminado)
-                return NotFound(new { mensaje = $"No se encontró el videojuego con ID {id} para eliminar." });
+            try
+            {
+                var eliminado = await _service.DeleteAsync(id);
+                if (!eliminado)
+                    return NotFound(new { mensaje = $"No se encontró el videojuego con ID {id} para eliminar." });
 
-            return NoContent();
+                return NoContent();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { mensaje = ex.Message });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new { mensaje = "Error interno del servidor." });
+            }
         }
     }
 }
